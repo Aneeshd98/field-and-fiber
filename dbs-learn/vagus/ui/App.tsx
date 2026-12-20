@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, ChevronRight, CircleCheck, FlaskConical, GraduationCap, LayoutGrid } from 'lucide-react'
 import { lessons, modules, moduleOf } from '../course/content'
-import { CODE_FORMAT, useIdList } from '../app/progress'
+import { CODE_FORMAT, PROGRESS_FILE, useIdList } from '../app/progress'
 import { ProgressCode } from '../../src/ui/ProgressCode'
+import { ListTransfer } from '../../src/ui/ListTransfer'
+import { Ring } from '../../src/ui/Ring'
 import { FreeLab } from './FreeLab'
 import { LessonView } from './Lesson'
 
@@ -66,19 +68,20 @@ function CourseMap({ done, passed, resume, onRestore }: { done: string[]; passed
           })}
         </div>
         <aside className="card record">
-          <h2>Your progress</h2>
+          <h2>Your learning record</h2>
+          <Ring value={done.length} total={lessons.length} />
           <div className="metrics">
-            <div className="metric">
-              <small>Lessons</small>
-              <b>
-                {done.length}
-                <em>/ {lessons.length}</em>
-              </b>
-            </div>
             <div className="metric">
               <small>Practicals</small>
               <b>
                 {passed.length}
+                <em>/ {modules.length}</em>
+              </b>
+            </div>
+            <div className="metric">
+              <small>Modules</small>
+              <b>
+                {modules.filter((m) => m.lessons.every((l) => done.includes(l.id))).length}
                 <em>/ {modules.length}</em>
               </b>
             </div>
@@ -90,6 +93,7 @@ function CourseMap({ done, passed, resume, onRestore }: { done: string[]; passed
             <FlaskConical size={15} /> Open the free lab
           </a>
           <ProgressCode format={CODE_FORMAT} finished={[...done.map((id) => 'l:' + id), ...passed.map((id) => 'p:' + id)]} onRestore={onRestore} />
+          <ListTransfer spec={PROGRESS_FILE} />
         </aside>
       </div>
     </>

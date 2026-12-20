@@ -150,7 +150,7 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: 300px;
+  max-height: 340px;
 }
 .diagram figcaption {
   margin-top: 10px;
@@ -264,4 +264,144 @@
   .fside {
     position: static;
   }
+}
+
+/* Anatomical fills */
+.dg-cell {
+  fill: var(--primary-soft);
+  stroke: var(--primary);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+.dg-cell.post {
+  fill: var(--surface);
+  stroke: var(--muted);
+}
+.dg-nucleus {
+  fill: var(--surface);
+  stroke: var(--primary);
+  stroke-width: 1.2;
+}
+.dg-axon {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.dg-axon.thin {
+  stroke-width: 2.4;
+}
+.dg-bouton {
+  fill: var(--stim-soft);
+  stroke: var(--stim);
+  stroke-width: 1.6;
+}
+.dg-mito {
+  fill: var(--sense-soft);
+  stroke: var(--sense);
+  stroke-width: 1.2;
+}
+.dg-vesicle.docked {
+  fill: var(--stim-soft);
+}
+.dg-az {
+  stroke: var(--ink-2);
+  stroke-width: 2.4;
+}
+.dg-psd {
+  stroke: var(--ink-2);
+  stroke-width: 5;
+  opacity: 0.55;
+}
+.dg-white {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.dg-grey {
+  fill: var(--line-2);
+  stroke: var(--muted);
+  stroke-width: 1.2;
+}
+.dg-muscle {
+  fill: color-mix(in srgb, var(--beta) 16%, var(--surface));
+  stroke: color-mix(in srgb, var(--beta) 55%, var(--line));
+  stroke-width: 1.3;
+}
+.dg-muscle.flex {
+  fill: color-mix(in srgb, var(--beta) 9%, var(--surface));
+}
+.dg-bone {
+  stroke: var(--muted);
+  stroke-width: 8;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+.dg-spindle {
+  fill: var(--sense-soft);
+  stroke: var(--sense);
+  stroke-width: 1.6;
+}
+.dg-layer {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.dg-layer.mol {
+  fill: var(--surface);
+}
+.dg-layer.pk {
+  fill: color-mix(in srgb, var(--beta) 10%, var(--surface));
+}
+.dg-layer.gran {
+  fill: var(--line-2);
+}
+.dg-layer.wm {
+  fill: color-mix(in srgb, var(--muted) 18%, var(--surface));
+}
+.dg-pf {
+  fill: var(--sense);
+  opacity: 0.6;
+}
+.dg-purkinje {
+  fill: color-mix(in srgb, var(--beta) 70%, var(--surface));
+  stroke: var(--beta);
+  stroke-width: 0.8;
+}
+.dg-cortex {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 9;
+  stroke-linecap: round;
+  opacity: 0.3;
+}
+.dg-nucleus-shape {
+  fill: var(--primary-soft);
+  stroke: var(--primary);
+  stroke-width: 1.3;
+}
+.dg-nucleus-shape.gpe,
+.dg-nucleus-shape.gpi {
+  fill: color-mix(in srgb, var(--beta) 18%, var(--surface));
+  stroke: var(--beta);
+}
+.dg-nucleus-shape.thal {
+  fill: var(--sense-soft);
+  stroke: var(--sense);
+}
+.dg-nucleus-shape.stn {
+  fill: var(--stim-soft);
+  stroke: var(--stim);
+}
+.dg-sn {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.dg-trace.mid {
+  stroke-width: 2.2;
+  opacity: 0.7;
+}
+.diagram [role='img'] {
+  display: block;
 }

@@ -94,3 +94,23 @@ test('links to the landing page and the lab both carry the social preview image'
   expect(img.status()).toBe(200)
   expect(img.headers()['content-type']).toContain('image/png')
 })
+
+test('every lab card shows its size, and the cards are the same height', async ({ page }) => {
+  const vagus = await import('../vagus/course/content')
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto(SITE)
+  await expect(page.locator('#vagus-size')).toHaveText(`${vagus.modules.length} modules, ${vagus.lessons.length} lessons`)
+  await expect(page.locator('#vagus-progress')).toBeHidden()
+  const heights = await page.locator('.lab-grid > article').evaluateAll((cards) => cards.map((c) => Math.round(c.getBoundingClientRect().height)))
+  expect(heights).toHaveLength(3)
+  expect(new Set(heights).size).toBe(1)
+})
+
+test('a returning Vagus Lab learner sees their progress on the landing page', async ({ page }) => {
+  const vagus = await import('../vagus/course/content')
+  await page.goto(SITE + '404.html')
+  await page.evaluate((id) => localStorage.setItem('vagus-lab.done', JSON.stringify([id])), vagus.lessons[0].id)
+  await page.goto(SITE)
+  await expect(page.locator('#vagus-progress')).toBeVisible()
+  await expect(page.locator('#vagus-count')).toContainText(`1 of ${vagus.lessons.length} lessons`)
+})

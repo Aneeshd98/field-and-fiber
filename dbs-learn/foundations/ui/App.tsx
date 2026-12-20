@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, ChevronRight, CircleCheck, GraduationCap, Layers, LayoutGrid } from 'lucide-react'
 import { BOOK, lessons, modules, moduleOf } from '../course/content'
-import { useDone } from '../course/progress'
+import { CODE_FORMAT, PROGRESS_FILE, useDone } from '../course/progress'
+import { ProgressCode } from '../../src/ui/ProgressCode'
+import { ListTransfer } from '../../src/ui/ListTransfer'
+import { Ring } from '../../src/ui/Ring'
 import { Flashcards, LessonView } from './Lesson'
 
 function Mark() {
@@ -18,7 +21,7 @@ function Mark() {
 const pad = (n: number) => String(n).padStart(2, '0')
 const route = () => window.location.hash.replace(/^#\/?/, '').split('/')
 
-function CourseMap({ done, resume }: { done: string[]; resume: string }) {
+function CourseMap({ done, resume, onAdd }: { done: string[]; resume: string; onAdd: (id: string) => void }) {
   return (
     <>
       <div className="hero">
@@ -66,10 +69,11 @@ function CourseMap({ done, resume }: { done: string[]; resume: string }) {
           })}
         </div>
         <aside className="card record">
-          <h2>Your progress</h2>
+          <h2>Your learning record</h2>
+          <Ring value={done.length} total={lessons.length} />
           <div className="metrics">
             <div className="metric">
-              <small>Lessons</small>
+              <small>Checkpoints</small>
               <b>
                 {done.length}
                 <em>/ {lessons.length}</em>
@@ -89,7 +93,8 @@ function CourseMap({ done, resume }: { done: string[]; resume: string }) {
           <a className="btn" href="#/review" style={{ width: '100%', justifyContent: 'center' }}>
             <Layers size={15} /> Review flashcards
           </a>
-          <p className="note">A lesson counts as done once every checkpoint question is right. Progress stays in this browser.</p>
+          <ProgressCode format={CODE_FORMAT} finished={done.map((id) => 'l:' + id)} onRestore={(ids) => ids.forEach((id) => id.startsWith('l:') && onAdd(id.slice(2)))} />
+          <ListTransfer spec={PROGRESS_FILE} />
         </aside>
       </div>
     </>
@@ -179,7 +184,7 @@ export default function App() {
       </header>
       <main>
         {page === 'map' ? (
-          <CourseMap done={done} resume={resume} />
+          <CourseMap done={done} resume={resume} onAdd={addDone} />
         ) : page === 'review' ? (
           <Review done={done} />
         ) : (

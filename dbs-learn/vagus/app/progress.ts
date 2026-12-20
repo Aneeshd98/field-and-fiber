@@ -1,6 +1,8 @@
 /** Course progress, kept in this browser's local storage. */
 import { useState } from 'react'
 import type { CodeFormat } from '../../src/app/progressCode'
+import type { ListSpec } from '../../src/app/progressFile'
+import { lessons, modules } from '../course/content'
 
 const PREFIX = 'vagus-lab.'
 
@@ -44,5 +46,16 @@ export const CODE_FORMAT: CodeFormat = {
       'l:mixed-nerve', 'l:conduction', 'l:direction', 'l:inverse-recruitment', 'l:strength-duration', 'l:distance', 'l:ecap', 'l:markers', 'l:unknown-subject', 'l:depolarizing-prepulse', 'l:prepulse-limits', 'l:anodal-block', 'l:one-way', 'l:selective-b',
       'p:fibers', 'p:recruitment', 'p:reading', 'p:prepulse', 'p:block',
     ],
+  },
+}
+
+/** Progress files for Vagus Lab: completed lessons and passed practicals. */
+export const PROGRESS_FILE: ListSpec = {
+  app: 'vagus-lab',
+  name: 'Vagus Lab',
+  prefix: PREFIX,
+  lists: {
+    done: { known: lessons.map((l) => l.id), label: 'completed lessons' },
+    passed: { known: modules.map((m) => m.id), label: 'passed practicals' },
   },
 }

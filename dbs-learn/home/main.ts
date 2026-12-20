@@ -3,7 +3,7 @@ import '@fontsource-variable/space-grotesk'
 import '@fontsource/jetbrains-mono/500.css'
 import './home.css'
 import { startFieldFiber } from './fieldFiber'
-import { readDone, summarize } from './progress'
+import { readDone, summarize, type LabInfo } from './progress'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 
@@ -28,17 +28,19 @@ if (p.count > 0) {
   note.textContent = p.next ? `Next up: ${p.next.title} · ${p.count} of ${p.total} lessons done` : `All ${p.total} lessons done.`
 }
 
-// Neuro Foundations: size from the course, and where a returning learner left off.
-const fnd = __FOUNDATIONS__
-$('fnd-size').textContent = `${fnd.modules} modules, ${fnd.lessons.length} lessons`
-const f = summarize(readDone('foundations.done'), fnd)
-if (f.count > 0) {
-  $('fnd-progress').hidden = false
-  $<HTMLSpanElement>('fnd-bar').style.width = `${(100 * f.count) / f.total}%`
-  $('fnd-count').textContent = `${f.count} of ${f.total} lessons`
-  const cta = $<HTMLAnchorElement>('fnd-cta')
-  cta.href = f.next ? `foundations/#/lesson/${f.next.id}` : 'foundations/'
-  cta.textContent = f.next ? 'Continue learning' : 'Review the lessons'
+// The other courses show their size and, for a returning learner, where they left off.
+function course(id: string, info: LabInfo, key: string, path: string, verbs: [string, string]) {
+  $(id + '-size').textContent = `${info.modules} modules, ${info.lessons.length} lessons`
+  const q = summarize(readDone(key), info)
+  if (q.count === 0) return
+  $(id + '-progress').hidden = false
+  $<HTMLSpanElement>(id + '-bar').style.width = `${(100 * q.count) / q.total}%`
+  $(id + '-count').textContent = `${q.count} of ${q.total} lessons`
+  const cta = $<HTMLAnchorElement>(id + '-cta')
+  cta.href = q.next ? `${path}#/lesson/${q.next.id}` : path
+  cta.textContent = q.next ? verbs[0] : verbs[1]
 }
+course('vagus', __VAGUS__, 'vagus-lab.done', 'vagus/', ['Continue the lab', 'Review the lab'])
+course('fnd', __FOUNDATIONS__, 'foundations.done', 'foundations/', ['Continue learning', 'Review the lessons'])
 
 startFieldFiber($<HTMLCanvasElement>('field-fiber'))

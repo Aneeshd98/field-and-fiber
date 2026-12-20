@@ -51,3 +51,14 @@ test('flashcards flip to show the meaning', async ({ page }) => {
   await card.click()
   await expect(card).toContainText(first.meaning)
 })
+
+test('the course map keeps the same learning record as the other labs', async ({ page }) => {
+  await page.goto(SITE + 'foundations/')
+  await page.evaluate((id) => localStorage.setItem('foundations.done', JSON.stringify([id])), lessons[0].id)
+  await page.reload()
+  const record = page.locator('aside.record')
+  await expect(record.getByRole('heading', { name: 'Your learning record' })).toBeVisible()
+  await expect(record.getByRole('img', { name: `1 of ${lessons.length} lessons complete` })).toBeVisible()
+  await expect(record.getByLabel('Your progress code')).toContainText('NF')
+  await expect(record.getByRole('button', { name: /Export progress/ })).toBeVisible()
+})

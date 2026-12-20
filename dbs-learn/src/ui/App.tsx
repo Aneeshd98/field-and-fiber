@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, AudioWaveform, Cable, ClipboardCheck, Download, Upload, Gauge, Globe2, SlidersVertical, ChevronRight, CircleCheck, FlaskConical, GraduationCap, Layers3, PanelsTopLeft, Waves, Zap, Radar } from 'lucide-react'
+import { ArrowRight, AudioWaveform, Cable, ClipboardCheck, Gauge, Globe2, SlidersVertical, ChevronRight, CircleCheck, FlaskConical, GraduationCap, Layers3, PanelsTopLeft, Waves, Zap, Radar } from 'lucide-react'
 import { LabProvider, load, store, useLab } from '../app/lab'
 import { lessons, modules, moduleOf, type ModuleId, type Tool } from '../course/content'
 import { LessonView, ModuleOutline, ToolView } from './Lesson'
@@ -9,6 +9,7 @@ import { Assessment, loadAssessment } from './Assessment'
 import { CASES, passedAssessment } from '../course/assessment'
 import { applyProgress, CODE_FORMAT, exportProgress, validate } from '../app/progress'
 import { ProgressCode } from './ProgressCode'
+import { AssessmentLink, ProgressTransfer, Ring } from './CourseRecord'
 import { Traces } from './Traces'
 
 const EPILEPSY_VIEW = { scale: 50, seconds: 10 }
@@ -41,25 +42,6 @@ function Instrument() {
         <Traces />
       </div>
     </>
-  )
-}
-
-function Ring({ value, total }: { value: number; total: number }) {
-  const r = 46,
-    c = 2 * Math.PI * r
-  return (
-    <svg className="ring" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label={`${value} of ${total} lessons complete`}>
-      <circle cx="60" cy="60" r={r} fill="none" stroke="var(--line-2)" strokeWidth="10" />
-      {value > 0 && (
-        <circle cx="60" cy="60" r={r} fill="none" stroke="var(--primary)" strokeWidth="10" strokeLinecap="round" strokeDasharray={`${(c * value) / total} ${c}`} transform="rotate(-90 60 60)" />
-      )}
-      <text x="60" y="58" textAnchor="middle" fontFamily="var(--display)" fontSize="26" fontWeight="600" fill="var(--ink)">
-        {value}
-      </text>
-      <text x="60" y="78" textAnchor="middle" fontFamily="var(--mono)" fontSize="11" fill="var(--muted)">
-        of {total} lessons
-      </text>
-    </svg>
   )
 }
 
@@ -134,68 +116,17 @@ function CourseMap({ done, passed, resume, onRestore }: { done: string[]; passed
             {done.length === lessons.length ? 'Revisit lessons' : 'Resume learning'} <ArrowRight size={15} />
           </a>
           <ProgressCode format={CODE_FORMAT} finished={[...done.map((id) => 'l:' + id), ...passed.map((id) => 'p:' + id)]} onRestore={onRestore} />
-          <ProgressTransfer />
+          <ProgressTransfer
+            fileName="subthalamic-lab-progress"
+            exportFile={exportProgress}
+            check={(parsed) => {
+              const r = validate(parsed)
+              return 'error' in r ? r : { lessons: r.progress.done.length, apply: () => applyProgress(r.progress) }
+            }}
+          />
         </aside>
       </div>
     </>
-  )
-}
-
-/** Move progress between browsers as a file: GitHub Pages has no server to keep it. */
-function ProgressTransfer() {
-  const input = useRef<HTMLInputElement>(null)
-  const [message, setMessage] = useState('')
-  const save = () => {
-    const file = exportProgress()
-    const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `subthalamic-lab-progress-${file.exported.slice(0, 10)}.json`
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-  }
-  const open = async (f: File) => {
-    let parsed: unknown
-    try {
-      parsed = JSON.parse(await f.text())
-    } catch {
-      return setMessage('That file is not valid JSON.')
-    }
-    const r = validate(parsed)
-    if ('error' in r) return setMessage(r.error)
-    if (!window.confirm(`Replace this browser’s progress with the file’s (${r.progress.done.length} lessons complete)?`)) return
-    applyProgress(r.progress)
-    window.location.reload()
-  }
-  return (
-    <div className="transfer">
-      <div className="row">
-        <button className="btn" onClick={save}>
-          <Download size={15} /> Export progress
-        </button>
-        <button className="btn" onClick={() => input.current?.click()}>
-          <Upload size={15} /> Import
-        </button>
-        <input
-          ref={input}
-          type="file"
-          accept="application/json,.json"
-          hidden
-          aria-label="Progress file to import"
-          onChange={(e) => {
-            const f = e.target.files?.[0]
-            e.target.value = ''
-            if (f) void open(f)
-          }}
-        />
-      </div>
-      <small>Progress is saved in this browser only. Export it to continue on another device.</small>
-      {message && (
-        <p role="alert" className="status">
-          {message}
-        </p>
-      )}
-    </div>
   )
 }
 
@@ -203,20 +134,16 @@ function AssessmentStatus() {
   const a = loadAssessment()
   const done = a.results.length >= CASES
   return (
-    <a className="assess-status" href="#/assess">
-      <ClipboardCheck size={16} />
-      <span>
-        <b>Patient assessment</b>
-        <small>
-          {done
-            ? (passedAssessment(a) ? 'Passed' : 'Not passed') + ` · ${a.results.filter((r) => r.passed).length} of ${CASES} patients`
-            : a.results.length
-              ? `In progress · patient ${a.results.length + 1} of ${CASES}`
-              : 'Three unseen patients'}
-        </small>
-      </span>
-      <ChevronRight size={15} />
-    </a>
+    <AssessmentLink
+      title="Patient assessment"
+      status={
+        done
+          ? (passedAssessment(a) ? 'Passed' : 'Not passed') + ` · ${a.results.filter((r) => r.passed).length} of ${CASES} patients`
+          : a.results.length
+            ? `In progress · patient ${a.results.length + 1} of ${CASES}`
+            : 'Three unseen patients'
+      }
+    />
   )
 }
 

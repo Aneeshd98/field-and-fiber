@@ -289,3 +289,26 @@
   stroke: var(--surface-2);
   stroke-width: 0.004px;
 }
+
+/* Subject assessment: the questions above, the hidden subject's lab below. */
+.vassess {
+  display: grid;
+  gap: 16px;
+}
+.vassess .case-card {
+  position: static;
+}
+.vassess .case-body form,
+.vassess form.case-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 16px;
+  align-items: end;
+}
+.vassess form.case-body > .note,
+.vassess form.case-body > .btn {
+  grid-column: 1 / -1;
+}
+.vassess form.case-body > .btn {
+  justify-self: start;
+}

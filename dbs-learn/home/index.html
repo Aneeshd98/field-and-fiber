@@ -39,6 +39,7 @@
         </a>
         <nav class="top-nav" aria-label="Site">
           <a href="#labs">Labs</a>
+          <a href="#foundations">Foundations</a>
           <a href="#how">How it works</a>
         </nav>
       </div>
@@ -70,8 +71,8 @@
 
       <section class="labs wrap" id="labs" aria-labelledby="labs-title">
         <div class="section-head">
-          <p class="eyebrow">The labs</p>
-          <h2 id="labs-title">Two scales of the same question: what does a pulse actually activate?</h2>
+          <p class="eyebrow">The courses</p>
+          <h2 id="labs-title">Two labs on one question, what does a pulse actually activate, and the neuroscience underneath both.</h2>
         </div>
         <div class="lab-grid">
           <article class="lab live">
@@ -79,27 +80,34 @@
               <svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet">
                 <defs>
                   <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0" stop-color="#ffb020" stop-opacity="0.55" />
+                    <stop offset="0" stop-color="#ffb020" stop-opacity="0.6" />
                     <stop offset="1" stop-color="#ffb020" stop-opacity="0" />
                   </radialGradient>
                 </defs>
-                <ellipse cx="214" cy="88" rx="22" ry="12" class="cerebellum" />
-                <path d="M160 84 C160 96 158 104 156 116 L168 116 C168 104 170 94 174 84 Z" class="brainstem" />
-                <path class="brain-outline" d="M88 80 C70 74 64 54 74 40 C84 24 104 14 126 13 C144 6 170 6 188 11 C210 13 230 24 240 40 C249 55 246 72 234 80 C226 86 210 86 198 82 C188 88 174 90 162 86 C148 89 136 88 126 85 C112 90 96 88 88 80 Z" />
-                <path class="sulcus" d="M172 10 C168 24 166 36 160 50" />
-                <path class="sulcus" d="M98 66 C118 58 140 56 166 60" />
-                <path class="sulcus" d="M120 16 C118 28 122 38 116 48" />
-                <path class="sulcus" d="M206 18 C204 30 210 42 206 56" />
-                <path class="sulcus" d="M86 50 C96 46 104 40 108 30" />
-                <circle cx="160" cy="64" r="22" fill="url(#glow)" />
-                <rect x="156.5" y="-6" width="7" height="80" rx="3.5" class="lead" />
-                <rect x="155" y="52" width="10" height="4.5" rx="1.4" class="contact" />
-                <rect x="155" y="61.5" width="10" height="4.5" rx="1.4" class="contact on" />
-                <rect x="155" y="71" width="10" height="4.5" rx="1.4" class="contact" />
+                <!-- Left hemisphere, lateral view: frontal pole left, occipital right. -->
+                <path class="cerebellum" d="M190 89 C194 80 218 78 231 84 C239 90 234 103 216 105 C202 106 189 99 190 89 Z" />
+                <path class="folia" d="M195 92 C206 86 220 86 231 90 M194 97 C206 92 222 93 232 96 M198 102 C208 98 220 99 228 101" />
+                <path class="brainstem" d="M176 84 C172 92 173 100 178 104 C180 108 181 112 182 118 L194 118 C193 110 194 102 193 94 C193 90 192 86 190 84 Z" />
+                <path class="brain-outline" d="M96 66 C86 52 90 30 110 19 C130 7 166 4 192 11 C217 17 237 35 237 57 C237 70 231 78 221 81 C212 83 204 85 196 89 C180 97 150 99 130 93 C118 90 111 84 113 77 C107 75 100 72 96 66 Z" />
+                <path class="sulcus deep" d="M114 76 C134 67 160 62 188 60 C194 59 198 56 201 52" />
+                <path class="sulcus deep" d="M173 7 C167 22 163 36 152 59" />
+                <path class="sulcus" d="M158 9 C151 24 146 38 138 57" />
+                <path class="sulcus" d="M186 13 C181 28 178 40 170 58" />
+                <path class="sulcus" d="M103 40 C117 33 132 29 151 30" />
+                <path class="sulcus" d="M100 54 C114 49 128 47 144 46" />
+                <path class="sulcus" d="M124 85 C146 77 170 74 199 73" />
+                <path class="sulcus" d="M183 31 C197 35 211 43 222 56" />
+                <path class="sulcus" d="M214 22 C219 30 221 38 226 46" />
+                <ellipse cx="170" cy="42" rx="14" ry="7.5" class="deep-nucleus" />
+                <circle cx="166" cy="56" r="16" fill="url(#glow)" />
+                <ellipse cx="166" cy="56.5" rx="6.5" ry="3" transform="rotate(-22 166 56.5)" class="stn" />
+                <path d="M146.6 -6 L168 63" class="lead-line" />
+                <path d="M166.4 58.0 L167.6 61.8 M162.3 44.6 L163.5 48.4 M160.2 37.9 L161.4 41.8" class="contact-line" />
+                <path d="M164.4 51.3 L165.6 55.1" class="contact-line on" />
               </svg>
             </div>
             <div class="lab-body">
-              <div class="lab-tags"><span class="tag ok">Live</span><span class="tag">Brain · Deep brain stimulation</span></div>
+              <div class="lab-tags"><span class="tag ok">Live</span><span class="tag">Brain · DBS</span></div>
               <h3>Subthalamic Lab</h3>
               <p>
                 Sense and steer local field potentials from two DBS leads beside a 3D brain. Find the beta contacts, track
@@ -122,25 +130,34 @@
           <article class="lab soon">
             <div class="lab-art nerve" aria-hidden="true">
               <svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet">
+                <!-- Cervical vagus in cross-section inside a cuff: several fascicles of mixed fibers in fatty epineurium. -->
                 <path d="M232 60 H 312" class="cuff-wire" />
                 <ellipse cx="160" cy="60" rx="68" ry="53" class="cuff" />
                 <rect x="153" y="3" width="14" height="8" rx="2" class="pad" />
                 <rect x="88" y="53" width="8" height="14" rx="2" class="pad" />
                 <rect x="224" y="53" width="8" height="14" rx="2" class="pad" />
-                <ellipse cx="160" cy="60" rx="56" ry="43" class="epineurium" />
-                <circle cx="137" cy="49" r="17" class="fascicle" />
-                <circle cx="180" cy="45" r="14" class="fascicle" />
-                <circle cx="150" cy="81" r="13" class="fascicle" />
-                <circle cx="186" cy="77" r="12" class="fascicle" />
+                <path d="M106 62 C104 38 126 18 158 17 C190 16 214 34 214 58 C214 84 192 103 160 103 C128 103 108 86 106 62 Z" class="epineurium" />
+                <g class="fat">
+                  <circle cx="124" cy="38" r="4" /><circle cx="198" cy="34" r="3.5" /><circle cx="122" cy="82" r="3.5" /><circle cx="202" cy="84" r="4" /><circle cx="160" cy="62" r="3" />
+                </g>
+                <circle cx="139" cy="47" r="15" class="fascicle" />
+                <circle cx="176" cy="38" r="12" class="fascicle" />
+                <circle cx="148" cy="82" r="12.5" class="fascicle" />
+                <circle cx="185" cy="74" r="14" class="fascicle" />
+                <circle cx="198" cy="54" r="7.5" class="fascicle" />
+                <circle cx="121" cy="65" r="8" class="fascicle" />
+                <circle cx="166" cy="93" r="6.5" class="fascicle" />
                 <g class="axons">
-                  <circle cx="131" cy="45" r="4" class="a" /><circle cx="143" cy="53" r="3" class="b" /><circle cx="134" cy="57" r="1.6" class="c" />
-                  <circle cx="176" cy="41" r="3.6" class="a" /><circle cx="186" cy="49" r="1.6" class="c" /><circle cx="147" cy="79" r="2.8" class="b" />
-                  <circle cx="155" cy="85" r="1.6" class="c" /><circle cx="184" cy="75" r="3.2" class="a" /><circle cx="190" cy="81" r="1.6" class="c" />
+                  <circle cx="133" cy="43" r="3.2" class="a" /><circle cx="143" cy="52" r="2.4" class="b" /><circle cx="136" cy="54" r="1.3" class="c" /><circle cx="145" cy="41" r="1.3" class="c" /><circle cx="131" cy="51" r="1.2" class="c" />
+                  <circle cx="172" cy="35" r="2.8" class="a" /><circle cx="181" cy="42" r="1.3" class="c" /><circle cx="178" cy="33" r="1.2" class="c" />
+                  <circle cx="145" cy="80" r="2.3" class="b" /><circle cx="152" cy="86" r="1.3" class="c" /><circle cx="143" cy="87" r="1.2" class="c" />
+                  <circle cx="181" cy="71" r="2.8" class="a" /><circle cx="190" cy="78" r="1.3" class="c" /><circle cx="186" cy="68" r="2.1" class="b" /><circle cx="179" cy="79" r="1.2" class="c" />
+                  <circle cx="198" cy="54" r="1.3" class="c" /><circle cx="121" cy="65" r="2" class="b" /><circle cx="166" cy="93" r="1.2" class="c" />
                 </g>
               </svg>
             </div>
             <div class="lab-body">
-              <div class="lab-tags"><span class="tag ok">Live</span><span class="tag">Nerve · Fiber-selective stimulation</span></div>
+              <div class="lab-tags"><span class="tag ok">Live</span><span class="tag">Nerve · VNS</span></div>
               <h3>Vagus Lab</h3>
               <p>
                 One nerve carries many kinds of fiber. Learn how pulse width, prepulses and anodal block let you favour one
@@ -148,16 +165,66 @@
                 breathing and laryngeal muscle.
               </p>
               <ul class="facts">
+                <li id="vgs-size"></li>
                 <li>A, B and C fibers</li>
                 <li>Evoked responses</li>
                 <li>3D nerve</li>
                 <li>Graded practicals</li>
               </ul>
+              <div class="progress" id="vgs-progress" hidden>
+                <div class="bar"><span id="vgs-bar"></span></div>
+                <span id="vgs-count"></span>
+              </div>
               <a class="btn primary" id="vagus-cta" href="vagus/">Start the lab</a>
+            </div>
+          </article>
+
+          <article class="lab found" id="foundations">
+            <div class="lab-art found-art" aria-hidden="true">
+              <svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet">
+                <!-- A pyramidal neuron: dendritic tree, cell body, myelinated axon and terminal boutons. -->
+                <g class="dendrite">
+                  <path d="M92 58 C80 50 70 44 54 40 M70 44 C64 36 60 30 52 24 M54 40 C44 38 36 34 28 28 M54 40 C46 44 38 46 30 46 M60 30 C54 26 48 22 44 14 M92 58 C78 60 64 62 48 66 M64 62 C56 68 48 72 38 76 M48 66 C40 64 32 62 22 64 M92 64 C84 72 76 82 68 94 M76 82 C70 86 62 88 54 88 M68 94 C64 100 58 104 50 108 M90 68 C88 80 86 90 88 102" />
+                </g>
+                <g class="spines">
+                  <circle cx="62" cy="42" r="1.4" /><circle cx="46" cy="37" r="1.4" /><circle cx="40" cy="45" r="1.4" /><circle cx="56" cy="64" r="1.4" /><circle cx="44" cy="71" r="1.4" /><circle cx="33" cy="63" r="1.4" /><circle cx="72" cy="87" r="1.4" /><circle cx="61" cy="99" r="1.4" /><circle cx="56" cy="27" r="1.4" />
+                </g>
+                <path class="soma" d="M86 50 C92 46 100 48 106 56 C110 61 110 66 106 70 C100 76 90 76 86 70 C82 64 82 56 86 50 Z" />
+                <circle cx="96" cy="62" r="5" class="nucleus" />
+                <path class="axon" d="M108 63 C114 62 118 61 124 61 H268" />
+                <g class="myelin">
+                  <rect x="128" y="56" width="26" height="10" rx="5" /><rect x="158" y="56" width="26" height="10" rx="5" /><rect x="188" y="56" width="26" height="10" rx="5" /><rect x="218" y="56" width="26" height="10" rx="5" />
+                </g>
+                <circle cx="186" cy="61" r="7" class="spike" />
+                <path class="axon" d="M268 61 C276 56 282 46 292 40 M268 61 C278 60 288 60 298 58 M268 61 C276 68 284 76 294 82 M282 50 C286 52 292 52 298 50" />
+                <g class="bouton">
+                  <circle cx="294" cy="39" r="3.4" /><circle cx="300" cy="58" r="3.4" /><circle cx="296" cy="83" r="3.4" /><circle cx="300" cy="50" r="3" />
+                </g>
+              </svg>
+            </div>
+            <div class="lab-body">
+              <div class="lab-tags"><span class="tag ok">New</span><span class="tag">Neuroscience</span></div>
+              <h3>Neuro Foundations</h3>
+              <p>
+                Short lessons on the science the labs rest on: ion channels and the action potential, synapses and transmitters,
+                touch and pain, muscle and reflexes, the cerebellum and basal ganglia, brain–machine interfaces, and epilepsy.
+                Each lesson has key points, flashcards and a checkpoint, and follows a chapter of <i>Principles of Neural Science</i>.
+              </p>
+              <ul class="facts">
+                <li id="fnd-size"></li>
+                <li>Flashcard review</li>
+                <li>Diagrams</li>
+              </ul>
+              <div class="progress" id="fnd-progress" hidden>
+                <div class="bar"><span id="fnd-bar"></span></div>
+                <span id="fnd-count"></span>
+              </div>
+              <a class="btn primary" id="fnd-cta" href="foundations/">Start learning</a>
             </div>
           </article>
         </div>
       </section>
+
 
       <section class="how wrap" id="how" aria-labelledby="how-title">
         <div class="section-head">

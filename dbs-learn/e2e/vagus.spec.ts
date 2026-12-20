@@ -137,7 +137,7 @@ test('a lesson completes after its checkpoint, and progress is kept', async ({ p
   await page.getByRole('button', { name: /^C C fibers/ }).click()
   await page.getByRole('button', { name: 'Check answer' }).click()
   await page.getByRole('button', { name: 'Complete lesson' }).click()
-  await expect(page.getByText('Lesson complete')).toBeVisible()
+  await expect(page.locator('.done-chip')).toBeVisible()
   await page.reload()
   await expect(page.locator('.progress-mini')).toContainText('1/14')
 })

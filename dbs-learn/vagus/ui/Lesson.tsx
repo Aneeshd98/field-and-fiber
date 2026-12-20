@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, BookOpen, Check, CheckCircle2, CircleAlert, ClipboardCheck, Eye, FlaskConical, GraduationCap, Lightbulb, ListTree, RotateCcw } from 'lucide-react'
+import { ArrowRight, BookOpen, Check, CheckCircle2, CircleAlert, ClipboardCheck, Eye, FlaskConical, GraduationCap, LayoutGrid, Lightbulb, ListTree, RotateCcw } from 'lucide-react'
 import { lessons, modules, moduleOf, isPracticalLesson, type Lesson } from '../course/content'
 import { practicals } from '../course/practicals'
 import { responsesFor } from '../app/engine'
@@ -313,6 +313,9 @@ export function Outline({ lesson, done }: { lesson: Lesson; done: string[] }) {
           </li>
         ))}
       </ol>
+      <a className="outline-link" href="#/">
+        <LayoutGrid size={15} /> View full course
+      </a>
     </aside>
   )
 }

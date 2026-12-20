@@ -1445,6 +1445,8 @@ details.reading ul {
 .modules {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  /* Every module tile is the same size, whatever its number of lessons. */
+  grid-auto-rows: 1fr;
   gap: 16px;
 }
 .module-card {

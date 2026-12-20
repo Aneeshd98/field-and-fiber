@@ -8,6 +8,7 @@ The same site is also at [aneeshd98.github.io/subthalamic-lab](https://aneeshd98
 |---|---|
 | **[Subthalamic Lab](https://fieldandfiber.aneeshdeshpande.dev/subthalamic/)**: deep brain stimulation sensing | Live |
 | **[Vagus Lab](https://fieldandfiber.aneeshdeshpande.dev/vagus/)**: fiber-selective nerve stimulation | Live: 5 modules, 14 lessons, graded practicals, free lab |
+| **[Neuro Foundations](https://fieldandfiber.aneeshdeshpande.dev/foundations/)**: the neuroscience behind the labs | 7 modules, 34 lessons with key points, flashcards, checkpoints and diagrams |
 
 ## Subthalamic Lab
 
@@ -28,7 +29,7 @@ You work with live, simulated local field potentials (LFPs) from two DBS leads, 
 
 | Folder | What it is |
 |---|---|
-| [`dbs-learn/`](dbs-learn/) | Subthalamic Lab: a React + Three.js app with a Web Worker simulator. Its [README](dbs-learn/README.md) has the full syllabus, how it works, data sources and known simplifications. `dbs-learn/home/` is the Field & Fiber landing page. |
+| [`dbs-learn/`](dbs-learn/) | Subthalamic Lab: a React + Three.js app with a Web Worker simulator. Its [README](dbs-learn/README.md) has the full syllabus, how it works, data sources and known simplifications. `dbs-learn/home/` is the Field & Fiber landing page. | `dbs-learn/foundations/` is Neuro Foundations: one lesson per chapter of *Principles of Neural Science* (6th ed.), written in our own words, built with `npm run build:foundations`.
 
 ## Run it locally
 

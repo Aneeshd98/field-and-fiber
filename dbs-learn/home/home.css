@@ -480,6 +480,30 @@ h3 {
   color: var(--muted) !important;
 }
 
+/* Neuro Foundations */
+.foundations {
+  padding-top: 8px;
+  padding-bottom: 40px;
+  scroll-margin-top: 72px;
+}
+.found-art .ap {
+  fill: none;
+  stroke: #ffb020;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.found-art .mods circle {
+  fill: #1b2a5c;
+  stroke: #9fb2ff;
+  stroke-width: 2;
+}
+.found-art .path {
+  stroke: #9fb2ff;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
 /* How it works */
 .how-grid {
   display: grid;
@@ -546,7 +570,8 @@ h3 {
   .wrap {
     padding-inline: 18px;
   }
-  .top-nav a:first-child {
+  .top-nav a:first-child,
+  .top-nav a:last-child {
     display: none;
   }
   .lede {

@@ -28,4 +28,17 @@ if (p.count > 0) {
   note.textContent = p.next ? `Next up: ${p.next.title} · ${p.count} of ${p.total} lessons done` : `All ${p.total} lessons done.`
 }
 
+// Neuro Foundations: size from the course, and where a returning learner left off.
+const fnd = __FOUNDATIONS__
+$('fnd-size').textContent = `${fnd.modules} modules, ${fnd.lessons.length} lessons`
+const f = summarize(readDone('foundations.done'), fnd)
+if (f.count > 0) {
+  $('fnd-progress').hidden = false
+  $<HTMLSpanElement>('fnd-bar').style.width = `${(100 * f.count) / f.total}%`
+  $('fnd-count').textContent = `${f.count} of ${f.total} lessons`
+  const cta = $<HTMLAnchorElement>('fnd-cta')
+  cta.href = f.next ? `foundations/#/lesson/${f.next.id}` : 'foundations/'
+  cta.textContent = f.next ? 'Continue learning' : 'Review the lessons'
+}
+
 startFieldFiber($<HTMLCanvasElement>('field-fiber'))

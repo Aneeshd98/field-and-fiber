@@ -27,9 +27,10 @@ const T = ({ x, y, children, a = 'middle', c = 'dg-text' }: { x: number; y: numb
 /** A label with a thin leader line to the thing it names. */
 const Label = ({ x, y, tx, ty, children, a = 'start', c }: { x: number; y: number; tx: number; ty: number; children: ReactNode; a?: 'start' | 'middle' | 'end'; c?: string }) => (
   <g>
-    <path d={`M${x} ${y} L${tx} ${ty - 4}`} className="dg-leader" />
+    {/* A label centred above its point is reached from below; any other from its middle. */}
+    <path d={`M${x} ${y} L${tx} ${a === 'middle' && ty < y ? ty + 4 : ty - 4}`} className="dg-leader" />
     <circle cx={x} cy={y} r="1.8" className="dg-leader-dot" />
-    <T x={tx} y={ty + (ty > y ? 8 : 0)} a={a} c={c}>
+    <T x={tx} y={ty + (ty > y ? 8 : 0)} a={a} c={(c ?? 'dg-text') + ' halo'}>
       {children}
     </T>
   </g>
@@ -118,69 +119,77 @@ function Neuron() {
   ]
   const all = [...apical, ...basal]
   const internodes = [222, 290, 358, 426]
+  // Labels sit in the clear space above and below the cell, with short leaders to what they name.
+  const top = (bs: Branch[]) => bs.reduce((m, b) => (b.y2 < m.y2 ? b : m))
+  const low = (bs: Branch[]) => bs.reduce((m, b) => (b.y2 > m.y2 ? b : m))
+  const ap = top(apical),
+    ba = top(basal),
+    sp = low(apical)
   return (
-    <svg viewBox="0 0 600 250">
+    <svg viewBox="0 0 680 300">
       <Arrow />
-      {all.map((b, i) => (
-        <path key={i} d={b.d} className="dg-cell-line" strokeWidth={b.w} />
-      ))}
-      {spines(all, r, 0, 1.6)}
-      <path d="M104 118 C118 104 138 96 158 100 C168 104 172 112 172 118 C172 125 168 133 158 137 C138 141 118 132 104 118 Z" className="dg-cell" />
-      <circle cx="146" cy="118" r="11" className="dg-nucleus" />
-      <circle cx="149" cy="115" r="3.2" className="dg-nucleolus" />
-      {/* Axon hillock tapering into the initial segment */}
-      <path d="M170 110 C180 113 188 116 196 117 L196 119 C188 120 180 123 170 126 Z" className="dg-cell" />
-      <path d="M196 118 H520" className="dg-cell-line" strokeWidth="2.2" />
-      {/* A collateral leaving at a node */}
-      <path d="M352 118 C356 136 368 156 392 170 M392 170 L406 172 M392 170 L398 184" className="dg-cell-line" strokeWidth="1.4" />
-      <circle cx="407" cy="172" r="3" className="dg-signal" />
-      <circle cx="399" cy="185" r="3" className="dg-signal" />
-      {internodes.map((x) => (
-        <rect key={x} x={x} y="111" width="62" height="14" rx="7" className="dg-myelin" />
-      ))}
-      {/* Terminal arbor */}
-      <path d="M484 118 C500 112 510 96 526 86 M484 118 C502 118 516 120 534 116 M484 118 C500 126 508 142 524 152 M510 98 C516 92 526 92 534 94 M508 140 C514 136 524 138 534 136" className="dg-cell-line" strokeWidth="1.6" />
-      {[
-        [528, 85],
-        [537, 115],
-        [526, 153],
-        [537, 93],
-        [537, 136],
-      ].map(([x, y]) => (
-        <circle key={x + '-' + y} cx={x} cy={y} r="4.6" className="dg-signal" />
-      ))}
-      <circle cx="353" cy="118" r="7" className="dg-spike" />
-      <path d="M222 220 H470" className="dg-line" markerEnd="url(#dg-arrow)" />
-      <T x={346} y={238}>
-        Action potential travels this way
-      </T>
-      <Label x={40} y={112} tx={26} ty={58}>
-        Apical dendrite
-      </Label>
-      <Label x={128} y={86} tx={150} ty={40}>
-        Basal dendrites
-      </Label>
-      <Label x={70} y={140} tx={40} ty={196}>
-        Dendritic spines
-      </Label>
-      <Label x={136} y={132} tx={116} ty={232}>
-        Cell body and nucleus
-      </Label>
-      <Label x={186} y={118} tx={200} ty={68}>
-        Axon hillock, initial segment
-      </Label>
-      <Label x={254} y={112} tx={262} ty={88}>
-        Myelin sheath
-      </Label>
-      <Label x={287} y={121} tx={300} ty={156}>
-        Node of Ranvier
-      </Label>
-      <Label x={398} y={176} tx={420} ty={182}>
-        Axon collateral
-      </Label>
-      <Label x={528} y={85} tx={592} ty={50} a="end">
-        Presynaptic terminals
-      </Label>
+      <g transform="translate(44 34)">
+        {all.map((b, i) => (
+          <path key={i} d={b.d} className="dg-cell-line" strokeWidth={b.w} />
+        ))}
+        {spines(all, r, 0, 1.6)}
+        <path d="M104 118 C118 104 138 96 158 100 C168 104 172 112 172 118 C172 125 168 133 158 137 C138 141 118 132 104 118 Z" className="dg-cell" />
+        <circle cx="146" cy="118" r="11" className="dg-nucleus" />
+        <circle cx="149" cy="115" r="3.2" className="dg-nucleolus" />
+        {/* Axon hillock tapering into the initial segment */}
+        <path d="M170 110 C180 113 188 116 196 117 L196 119 C188 120 180 123 170 126 Z" className="dg-cell" />
+        <path d="M196 118 H520" className="dg-cell-line" strokeWidth="2.2" />
+        {/* A collateral leaving at a node */}
+        <path d="M352 118 C356 136 368 156 392 170 M392 170 L406 172 M392 170 L398 184" className="dg-cell-line" strokeWidth="1.4" />
+        <circle cx="407" cy="172" r="3" className="dg-signal" />
+        <circle cx="399" cy="185" r="3" className="dg-signal" />
+        {internodes.map((x) => (
+          <rect key={x} x={x} y="111" width="62" height="14" rx="7" className="dg-myelin" />
+        ))}
+        {/* Terminal arbor */}
+        <path d="M484 118 C500 112 510 96 526 86 M484 118 C502 118 516 120 534 116 M484 118 C500 126 508 142 524 152 M510 98 C516 92 526 92 534 94 M508 140 C514 136 524 138 534 136" className="dg-cell-line" strokeWidth="1.6" />
+        {[
+          [528, 85],
+          [537, 115],
+          [526, 153],
+          [537, 93],
+          [537, 136],
+        ].map(([x, y]) => (
+          <circle key={x + '-' + y} cx={x} cy={y} r="4.6" className="dg-signal" />
+        ))}
+        <circle cx="353" cy="118" r="7" className="dg-spike" />
+        <path d="M222 214 H470" className="dg-line" markerEnd="url(#dg-arrow)" />
+        <T x={346} y={234}>
+          Action potential travels this way
+        </T>
+        <Label x={ap.x2} y={ap.y2} tx={Math.max(40, ap.x2)} ty={-14} a="middle">
+          Apical dendrite
+        </Label>
+        <Label x={ba.x2} y={ba.y2} tx={Math.max(150, ba.x2)} ty={-14} a="middle">
+          Basal dendrites
+        </Label>
+        <Label x={sp.x2} y={sp.y2} tx={Math.max(46, sp.x2)} ty={248} a="middle">
+          Dendritic spines
+        </Label>
+        <Label x={166} y={110} tx={214} ty={14}>
+          Cell body (soma) and nucleus
+        </Label>
+        <Label x={190} y={117} tx={236} ty={52}>
+          Axon hillock, initial segment
+        </Label>
+        <Label x={318} y={111} tx={330} ty={84}>
+          Myelin sheath
+        </Label>
+        <Label x={287} y={121} tx={262} ty={160} a="middle">
+          Node of Ranvier
+        </Label>
+        <Label x={398} y={178} tx={424} ty={196}>
+          Axon collateral
+        </Label>
+        <Label x={528} y={84} tx={540} ty={40} a="middle">
+          Presynaptic terminals
+        </Label>
+      </g>
     </svg>
   )
 }
@@ -206,46 +215,47 @@ function RestingPotential() {
     ['Na⁺', 15, 145, 'dg-text signal'],
     ['Cl⁻', 10, 110, 'dg-text inh'],
   ] as const
+  const X1 = 330
   return (
-    <svg viewBox="0 0 640 280">
-      <path d={`M40 ${y(0)} H380`} className="dg-grid" />
+    <svg viewBox="0 0 620 290">
+      <path d={`M40 ${y(0)} H${X1}`} className="dg-grid" />
       <T x={44} y={y(0) - 6} a="start">
         0 mV
       </T>
       {lines.map(([ion, mv, c, tc]) => (
         <g key={ion}>
-          <path d={`M40 ${y(mv)} H380`} className={c} strokeDasharray="5 5" />
-          <T x={388} y={y(mv) + 4} a="start" c={tc}>
+          <path d={`M40 ${y(mv)} H${X1}`} className={c} strokeDasharray="5 5" />
+          <T x={X1 + 8} y={y(mv) + 4} a="start" c={tc}>
             <Sub ion={ion} /> {mv > 0 ? '+' : '−'}
             {Math.abs(mv)} mV
           </T>
         </g>
       ))}
-      <path d={`M40 ${y(-65)} H380`} className="dg-trace" />
+      <path d={`M40 ${y(-65)} H${X1}`} className="dg-trace" />
       <T x={44} y={y(-65) - 8} a="start" c="dg-text strong">
         Resting potential ≈ −65 mV
       </T>
       {/* The membrane, with the concentrations that set each equilibrium potential. */}
-      <rect x="500" y="24" width="14" height="232" rx="4" className="dg-membrane" />
-      <T x={470} y={18} c="dg-text strong">
+      <rect x="500" y="56" width="14" height="196" rx="4" className="dg-membrane" />
+      <T x={452} y={48} c="dg-text strong">
         Inside
       </T>
-      <T x={560} y={18} c="dg-text strong">
+      <T x={562} y={48} c="dg-text strong">
         Outside
-      </T>
-      <T x={507} y={274} c="dg-text small">
-        concentrations, mM
       </T>
       {ions.map(([ion, inside, outside, c], i) => (
         <g key={ion}>
-          <T x={470} y={70 + i * 70} c={c}>
+          <T x={452} y={100 + i * 64} c={c}>
             {ion} {inside}
           </T>
-          <T x={560} y={70 + i * 70} c={c}>
+          <T x={562} y={100 + i * 64} c={c}>
             {ion} {outside}
           </T>
         </g>
       ))}
+      <T x={507} y={276} c="dg-text small">
+        Concentrations in mM
+      </T>
     </svg>
   )
 }
@@ -312,21 +322,21 @@ function ActionPotential() {
       <Label x={px(peak.t)} y={py(peak.v)} tx={px(peak.t) + 30} ty={py(peak.v) - 4}>
         Peak ≈ +{Math.round(peak.v)} mV: near E<tspan baselineShift="sub" fontSize="9">Na</tspan>
       </Label>
-      <Label x={px(trough.t) + 20} y={py(trough.v) + 1} tx={px(trough.t) + 70} ty={py(trough.v) - 24}>
+      <T x={px(7.4)} y={py(trough.v) + 22}>
         Afterhyperpolarization, toward E<tspan baselineShift="sub" fontSize="9">K</tspan>
-      </Label>
+      </T>
       {/* Conductances, mS/cm² */}
       <path d={`M60 ${pg(0)} H560`} className="dg-grid" />
       <path d={line((p) => p.gNa, pg)} className="dg-signal-line" />
       <path d={line((p) => p.gK, pg)} className="dg-exc-line" />
-      <T x={px(3.5)} y={pg(27)} a="start" c="dg-text signal">
+      <T x={px(2.95)} y={pg(20)} a="end" c="dg-text signal">
         Na⁺ conductance
       </T>
-      <T x={px(5.6)} y={pg(13)} a="start" c="dg-text exc">
+      <T x={px(6.2)} y={pg(11)} a="start" c="dg-text exc">
         K⁺ conductance
       </T>
-      <T x={14} y={pg(14)} a="middle" c="dg-text small">
-        g
+      <T x={64} y={pg(36)} a="start" c="dg-text small">
+        Conductances, mS/cm²
       </T>
       {[0, 2, 4, 6, 8, 10].map((t) => (
         <T key={t} x={px(t)} y={318} c="dg-text small">
@@ -352,8 +362,9 @@ function Synapse() {
   }
   const transmitter = Array.from({ length: 16 }, () => [136 + r() * 54, 141 + r() * 13])
   return (
-    <svg viewBox="0 0 600 290">
+    <svg viewBox="0 0 740 300">
       <Arrow />
+      <g transform="translate(150 10)">
       {/* Presynaptic bouton at the end of its axon */}
       <path d="M150 0 L150 24 C104 30 78 66 82 104 C84 124 92 134 104 138 L230 138 C244 134 250 122 250 104 C252 66 222 30 174 24 L174 0 Z" className="dg-cell" />
       <ellipse cx="196" cy="74" rx="24" ry="11" transform="rotate(-18 196 74)" className="dg-mito" />
@@ -389,9 +400,9 @@ function Synapse() {
       {[
         [104, 124, 1],
         [162, 116, 2],
-        [196, 150, 3],
-        [144, 176, 4],
-        [258, 140, 5],
+        [206, 150, 3],
+        [242, 163, 4],
+        [262, 136, 5],
       ].map(([x, y, n]) => (
         <g key={n}>
           <circle cx={x} cy={y} r="7.5" className="dg-step" />
@@ -400,39 +411,45 @@ function Synapse() {
           </T>
         </g>
       ))}
-      <T x={350} y={40} a="start" c="dg-text strong">
-        Chemical transmission
-      </T>
-      <T x={350} y={66} a="start">1. A spike opens voltage-gated Ca²⁺ channels</T>
-      <T x={350} y={90} a="start">2. Ca²⁺ triggers docked vesicles to fuse</T>
-      <T x={350} y={114} a="start">3. Transmitter crosses the ~20 nm cleft</T>
-      <T x={350} y={138} a="start">4. It binds receptors in the postsynaptic density</T>
-      <T x={350} y={162} a="start">5. Transporters take it back up; the signal ends</T>
-      <Label x={92} y={70} tx={14} ty={30}>
-        Bouton
+      <Label x={84} y={70} tx={-12} ty={36} a="end">
+        Presynaptic bouton
       </Label>
-      <Label x={110} y={98} tx={14} ty={110} a="start">
-        Vesicles
+      <Label x={100} y={100} tx={-12} ty={96} a="end">
+        Synaptic vesicles
       </Label>
-      <Label x={210} y={66} tx={262} ty={14}>
-        Mitochondrion
-      </Label>
-      <Label x={250} y={147} tx={350} ty={200}>
+      <Label x={90} y={147} tx={-12} ty={150} a="end">
         Synaptic cleft
       </Label>
-      <Label x={216} y={162} tx={350} ty={222}>
+      <Label x={114} y={161} tx={-12} ty={184} a="end">
         Postsynaptic density
       </Label>
-      <Label x={180} y={222} tx={350} ty={244}>
-        Dendritic spine on a dendrite
+      <Label x={132} y={200} tx={-12} ty={222} a="end">
+        Dendritic spine
       </Label>
+      <T x={175} y={262}>
+        Dendrite
+      </T>
+      <Label x={210} y={66} tx={268} ty={18}>
+        Mitochondrion
+      </Label>
+      </g>
+      <T x={444} y={56} a="start" c="dg-text strong">
+        Chemical transmission
+      </T>
+      <T x={444} y={84} a="start">1. A spike opens voltage-gated Ca²⁺ channels</T>
+      <T x={444} y={110} a="start">2. Ca²⁺ makes docked vesicles fuse</T>
+      <T x={444} y={136} a="start">3. Transmitter crosses the ~20 nm cleft</T>
+      <T x={444} y={162} a="start">4. It binds receptors in the postsynaptic</T>
+      <T x={460} y={178} a="start">density and opens their channels</T>
+      <T x={444} y={204} a="start">5. Transporters take it back up,</T>
+      <T x={460} y={220} a="start">ending the signal</T>
     </svg>
   )
 }
 
 function StretchReflex() {
   return (
-    <svg viewBox="0 0 640 320">
+    <svg viewBox="0 0 700 320">
       <Arrow />
       {/* Seated leg: thigh horizontal, lower leg hanging from the knee. */}
       <path d="M20 118 C80 104 200 104 262 116 C286 122 296 140 292 164 L288 196 C286 240 290 280 292 312 L248 312 C250 280 248 236 244 196 L236 178 C190 186 80 188 20 182 Z" className="dg-skin" />
@@ -445,8 +462,8 @@ function StretchReflex() {
       {/* Muscle spindle inside the quadriceps */}
       <path d="M126 128 C138 122 160 122 172 128 C160 134 138 134 126 128 Z" className="dg-spindle" />
       {/* Reflex hammer on the patellar tendon */}
-      <path d="M300 176 L340 212" className="dg-hammer" />
-      <rect x="288" y="168" width="22" height="12" rx="4" transform="rotate(40 299 174)" className="dg-hammer-head" />
+      <path d="M292 182 L338 224" className="dg-hammer" />
+      <rect x="278" y="170.5" width="24" height="11" rx="3" transform="rotate(-48 290 176)" className="dg-hammer-head" />
       {/* Lumbar spinal cord in cross-section, dorsal side up */}
       <ellipse cx="510" cy="112" rx="82" ry="60" className="dg-white" />
       <path d="M510 80 C500 70 484 58 470 58 C460 60 466 76 476 86 C482 94 484 100 478 108 C470 118 460 130 462 146 C466 158 484 156 494 144 C502 136 506 128 510 128 C514 128 518 136 526 144 C536 156 554 158 558 146 C560 130 550 118 542 108 C536 100 538 94 544 86 C554 76 560 60 550 58 C536 58 520 70 510 80 Z" className="dg-gray" />
@@ -466,8 +483,8 @@ function StretchReflex() {
       <circle cx="508" cy="118" r="5" className="dg-inh" />
       <path d="M512 122 C522 130 528 134 532 138" className="dg-inh-line" markerEnd="url(#dg-bar)" />
       {/* Motor axons out through the ventral root to the two muscles */}
-      <path d="M474 142 C430 168 330 176 252 140" className="dg-motor-line" markerEnd="url(#dg-arrow)" />
-      <path d="M538 148 C520 190 400 206 236 178" className="dg-motor-line" markerEnd="url(#dg-arrow)" strokeDasharray="6 4" />
+      <path d="M474 142 C420 172 330 150 226 132" className="dg-motor-line" markerEnd="url(#dg-arrow)" />
+      <path d="M538 148 C520 196 400 214 224 178" className="dg-motor-line" markerEnd="url(#dg-arrow)" strokeDasharray="6 4" />
       <Label x={150} y={122} tx={86} ty={84}>
         Muscle spindle
       </Label>
@@ -480,7 +497,7 @@ function StretchReflex() {
       <Label x={60} y={155} tx={30} ty={232}>
         Femur
       </Label>
-      <Label x={279} y={180} tx={320} ty={250}>
+      <Label x={276} y={186} tx={330} ty={236}>
         Patellar tendon tapped
       </Label>
       <Label x={396} y={48} tx={360} ty={24}>
@@ -492,17 +509,23 @@ function StretchReflex() {
       <T x={510} y={40} c="dg-text strong">
         Spinal cord (L2–L4)
       </T>
-      <Label x={508} y={118} tx={598} ty={92} a="start" c="dg-text inh">
+      <Label x={510} y={117} tx={606} ty={96} a="start" c="dg-text inh">
         Inhibitory
       </Label>
-      <T x={598} y={108} a="start" c="dg-text inh">
+      <T x={606} y={111} a="start" c="dg-text inh halo">
         interneuron
       </T>
-      <Label x={540} y={146} tx={570} ty={196} a="start">
-        α motor neurons
+      <Label x={544} y={144} tx={606} ty={168} a="start">
+        α motor
       </Label>
-      <T x={470} y={292} c="dg-text">
-        Extensor contracts (solid); flexor is held off (dashed)
+      <T x={606} y={191} a="start" c="dg-text halo">
+        neurons
+      </T>
+      <T x={530} y={280} c="dg-text">
+        Quadriceps contracts (solid line);
+      </T>
+      <T x={530} y={298} c="dg-text">
+        hamstrings are held off (dashed)
       </T>
     </svg>
   )
@@ -665,7 +688,7 @@ function Cerebellum() {
   // The climbing fibre follows the main dendrites closely, wrapping them.
   const main = tree.filter((b) => b.w > 1.6)
   return (
-    <svg viewBox="0 0 640 310">
+    <svg viewBox="0 0 690 310">
       <Arrow />
       <rect x="20" y="20" width="560" height="134" className="dg-layer-mol" />
       <rect x="20" y="154" width="560" height="10" className="dg-layer-pk" />
@@ -694,43 +717,38 @@ function Cerebellum() {
       ))}
       {/* Purkinje axon to a deep nucleus */}
       <path d="M300 166 V262" className="dg-inh-line" markerEnd="url(#dg-bar)" />
-      <ellipse cx="300" cy="278" rx="52" ry="13" className="dg-fill" />
-      <T x={300} y={282}>
+      <ellipse cx="300" cy="280" rx="84" ry="15" className="dg-fill" />
+      <T x={300} y={284}>
         Deep nucleus → output
       </T>
-      <T x={588} y={92} a="start" c="dg-text small">
-        Molecular
-      </T>
-      <T x={588} y={104} a="start" c="dg-text small">
-        layer
-      </T>
-      <T x={588} y={162} a="start" c="dg-text small">
-        Purkinje layer
-      </T>
-      <T x={588} y={198} a="start" c="dg-text small">
-        Granular
-      </T>
-      <T x={588} y={210} a="start" c="dg-text small">
-        layer
-      </T>
-      <T x={588} y={262} a="start" c="dg-text small">
-        White matter
-      </T>
-      <Label x={360} y={70} tx={430} ty={36} c="dg-text exc">
-        Parallel fibres
+      {[
+        ['Molecular layer', 82],
+        ['Purkinje layer', 158],
+        ['Granular layer', 194],
+        ['White matter', 262],
+      ].map(([t, y]) => (
+        <T key={t} x={590} y={+y + 4} a="start" c="dg-text small">
+          {t}
+        </T>
+      ))}
+      <Label x={420} y={70} tx={440} ty={40} c="dg-text exc">
+        Parallel fibres (granule cell axons)
       </Label>
-      <Label x={144} y={198} tx={170} ty={244} c="dg-text exc">
+      <Label x={144} y={199} tx={172} ty={244} c="dg-text exc">
         Granule cell
       </Label>
-      <Label x={70} y={270} tx={40} ty={244} c="dg-text exc">
+      <Label x={71} y={270} tx={88} ty={270} c="dg-text exc">
         Mossy fibre
       </Label>
-      <Label x={310} y={156} tx={360} ty={176} c="dg-text inh">
+      <Label x={309} y={152} tx={372} ty={140} c="dg-text inh">
         Purkinje cell
       </Label>
-      <Label x={420} y={262} tx={470} ty={244} c="dg-text signal">
-        Climbing fibre (inferior olive)
+      <Label x={439} y={262} tx={466} ty={244} c="dg-text signal">
+        Climbing fibre
       </Label>
+      <T x={466} y={259} a="start" c="dg-text small halo">
+        from the inferior olive
+      </T>
     </svg>
   )
 }
@@ -757,7 +775,7 @@ function spline(anchors: [number, number][], per = 14): [number, number][] {
 const toPath = (pts: [number, number][]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ') + ' Z'
 
 function BasalGangliaAnatomy() {
-  // Left hemisphere in coronal section through the subthalamic nucleus; the midline is on the right.
+  // One hemisphere in coronal section through the subthalamic nucleus; the midline is on the right.
   const MID = 380
   const outline: [number, number][] = [
     [MID, 22], [300, 14], [220, 18], [150, 36], [96, 72], [62, 120], [52, 166], [58, 208], [82, 248], [126, 272], [186, 274], [230, 262], [256, 240], [282, 238], [306, 252], [326, 274], [MID - 30, 292], [MID, 292],
@@ -787,6 +805,12 @@ function BasalGangliaAnatomy() {
       {/* Lateral (Sylvian) fissure separating the temporal lobe, with the insula at its depth */}
       <path d="M52 192 C90 186 130 186 168 190" className="dg-fissure" />
       <path d="M168 150 C162 166 162 190 170 208" className="dg-insula" />
+      {/* Internal capsule: fibres passing between the lentiform nucleus and the caudate and thalamus, on into the cerebral peduncle under the nigra */}
+      {[0, 7, 14, 21].map((o) => (
+        <path key={o} d={`M${250 + o} 92 C${262 + o} 130 ${262 + o} 170 ${280 + o} 214 C${290 + o} 236 ${300 + o} 256 ${312 + o} 272`} className="dg-capsule" />
+      ))}
+      {/* Third ventricle between the two thalami, on the midline */}
+      <path d={`M${MID} 120 C${MID - 6} 140 ${MID - 6} 164 ${MID} 182 Z`} className="dg-ventricle" />
       <path d="M346 78 C334 80 326 92 326 106 C328 116 338 118 346 112 Z" className="dg-ventricle" />
       <path d="M336 72 C318 74 306 86 306 100 C308 110 318 114 326 108 C326 92 330 80 336 72 Z" className="dg-nucleus-bg" />
       <path d="M200 112 C186 124 184 156 194 184 C204 190 214 188 220 180 C222 154 218 126 200 112 Z" className="dg-nucleus-bg" />
@@ -810,7 +834,7 @@ function BasalGangliaAnatomy() {
       <Label x={249} y={164} tx={250} ty={226} a="start">
         GPi
       </Label>
-      <Label x={270} y={140} tx={262} ty={98} a="end">
+      <Label x={268} y={130} tx={262} ty={84} a="end">
         Internal capsule
       </Label>
       <Label x={340} y={150} tx={420} ty={140}>
@@ -856,7 +880,7 @@ function BasalGangliaCircuit() {
       <path d="M252 40 L196 74" className="dg-exc-line" markerEnd="url(#dg-arrowc)" />
       <path d="M308 40 L364 74" className="dg-exc-line" markerEnd="url(#dg-arrowc)" />
       <path d="M336 22 C470 14 590 60 560 180 C552 206 540 220 528 226" className="dg-exc-line" markerEnd="url(#dg-arrowc)" strokeDasharray="5 4" />
-      <T x={590} y={110} a="end" c="dg-text small">
+      <T x={556} y={118} a="end" c="dg-text small halo">
         hyperdirect
       </T>
       <path d="M240 134 L196 110" className="dg-signal-line" markerEnd="url(#dg-arrowc)" />
@@ -981,7 +1005,11 @@ export function Diagram({ id }: { id: DiagramId }) {
   const { draw: Draw, caption } = DIAGRAMS[id]
   return (
     <figure className="diagram" aria-label={caption}>
-      <Draw />
+      {/* On a phone the drawing keeps a readable size and scrolls sideways, rather than shrinking its labels. */}
+      <div className="diagram-scroll" tabIndex={0} role="region" aria-label="Diagram">
+        <Draw />
+      </div>
+      <p className="diagram-hint">Swipe sideways to see the whole diagram.</p>
       <figcaption>{caption}</figcaption>
     </figure>
   )

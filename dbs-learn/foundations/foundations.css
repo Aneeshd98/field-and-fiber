@@ -148,6 +148,28 @@
   height: auto;
   max-height: 340px;
 }
+.diagram-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.diagram .diagram-hint {
+  display: none;
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .diagram {
+    padding: 12px;
+  }
+  .diagram-scroll svg {
+    min-width: 600px;
+    max-height: none;
+  }
+  .diagram .diagram-hint {
+    display: block;
+  }
+}
 .diagram figcaption {
   margin-top: 10px;
   font-size: 13.5px;
@@ -295,8 +317,21 @@
   font-size: 11px;
   fill: var(--muted);
 }
+.dg-capsule {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: 0.35;
+}
+/* Labels that sit on drawings get a halo in the figure background, so lines and dots behind them do not cut the letters. */
+.dg-text.halo {
+  paint-order: stroke;
+  stroke: var(--surface-2);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
 .dg-text.step {
-  fill: #fff;
+  fill: var(--surface-2);
   font-size: 10.5px;
   font-weight: 700;
 }

@@ -14,10 +14,6 @@
   gap: 16px;
   min-width: 0;
 }
-.fside {
-  position: sticky;
-  top: 84px;
-}
 .fmain .practical {
   margin-top: 0;
 }
@@ -150,7 +146,7 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: 300px;
+  max-height: 340px;
 }
 .diagram figcaption {
   margin-top: 10px;
@@ -257,6 +253,275 @@
   fill: var(--muted);
 }
 
+/* Anatomy colours for the diagrams, light and dark */
+.diagram {
+  --dg-cell: #e9edff;
+  --dg-cell-edge: #4a5fc4;
+  --dg-nucleus: #c9d2ff;
+  --dg-muscle: #f3b8b0;
+  --dg-muscle-edge: #c9665b;
+  --dg-muscle-slow: #e98b80;
+  --dg-muscle-fast: #f8d7d2;
+  --dg-bone: #f4efe2;
+  --dg-bone-edge: #b9ac8c;
+  --dg-skin: #fbeee6;
+  --dg-skin-edge: #d9b8a5;
+  --dg-gray: #d9cfe0;
+  --dg-white-matter: #f6f4f8;
+  --dg-mito: #fde3c4;
+}
+@media (prefers-color-scheme: dark) {
+  .diagram {
+    --dg-cell: #1b2448;
+    --dg-cell-edge: #8ea0ff;
+    --dg-nucleus: #2f3c78;
+    --dg-muscle: #6a2f33;
+    --dg-muscle-edge: #c66a6a;
+    --dg-muscle-slow: #8a3a3e;
+    --dg-muscle-fast: #4a2528;
+    --dg-bone: #3a3628;
+    --dg-bone-edge: #8c8166;
+    --dg-skin: #2a2230;
+    --dg-skin-edge: #5d4a58;
+    --dg-gray: #3a3150;
+    --dg-white-matter: #1a2034;
+    --dg-mito: #4a3518;
+  }
+}
+.diagram svg + svg {
+  margin-top: 14px;
+}
+.dg-text.small {
+  font-size: 11px;
+  fill: var(--muted);
+}
+.dg-text.step {
+  fill: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.dg-leader {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 0.9;
+  opacity: 0.7;
+}
+.dg-leader-dot {
+  fill: var(--muted);
+}
+.dg-cell {
+  fill: var(--dg-cell);
+  stroke: var(--dg-cell-edge);
+  stroke-width: 1.5;
+}
+.dg-cell-line {
+  fill: none;
+  stroke: var(--dg-cell-edge);
+  stroke-linecap: round;
+}
+.dg-cell-dot {
+  fill: var(--dg-cell-edge);
+}
+.dg-nucleus {
+  fill: var(--dg-nucleus);
+  stroke: var(--dg-cell-edge);
+  stroke-width: 1;
+}
+.dg-nucleolus {
+  fill: var(--dg-cell-edge);
+}
+.dg-spike {
+  fill: var(--stim);
+  opacity: 0.85;
+}
+.dg-axon {
+  fill: var(--dg-cell);
+  stroke: var(--dg-cell-edge);
+  stroke-width: 1;
+}
+.dg-schwann {
+  fill: var(--sense-soft);
+  stroke: var(--sense);
+  stroke-width: 1;
+}
+.dg-membrane {
+  fill: var(--stim-soft);
+  stroke: var(--stim);
+  stroke-width: 1.2;
+}
+.dg-mito {
+  fill: var(--dg-mito);
+  stroke: var(--stim);
+  stroke-width: 1.2;
+}
+.dg-mito-line {
+  fill: none;
+  stroke: var(--stim);
+  stroke-width: 1;
+}
+.dg-dense {
+  fill: var(--dg-cell-edge);
+  opacity: 0.7;
+}
+.dg-psd {
+  fill: var(--dg-cell-edge);
+  opacity: 0.55;
+}
+.dg-transporter {
+  fill: var(--sense);
+}
+.dg-step {
+  fill: var(--ink-2);
+}
+.dg-skin {
+  fill: var(--dg-skin);
+  stroke: var(--dg-skin-edge);
+  stroke-width: 1.2;
+}
+.dg-bone {
+  fill: var(--dg-bone);
+  stroke: var(--dg-bone-edge);
+  stroke-width: 1.2;
+}
+.dg-muscle,
+.dg-muscle-slow,
+.dg-muscle-fast {
+  fill: var(--dg-muscle);
+  stroke: var(--dg-muscle-edge);
+  stroke-width: 1;
+}
+.dg-muscle-slow {
+  fill: var(--dg-muscle-slow);
+}
+.dg-muscle-fast {
+  fill: var(--dg-muscle-fast);
+}
+.dg-tendon {
+  fill: none;
+  stroke: var(--dg-bone-edge);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.dg-spindle {
+  fill: var(--sense-soft);
+  stroke: var(--sense);
+  stroke-width: 1.4;
+}
+.dg-hammer {
+  stroke: var(--muted);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.dg-hammer-head {
+  fill: var(--muted);
+}
+.dg-white {
+  fill: var(--dg-white-matter);
+  stroke: var(--line);
+  stroke-width: 1.2;
+}
+.dg-gray,
+.dg-cortex {
+  fill: var(--dg-gray);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.dg-canal {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+.dg-ganglion {
+  fill: var(--sense-soft);
+  stroke: var(--sense);
+  stroke-width: 1.2;
+}
+.dg-root {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.dg-motor {
+  fill: var(--primary);
+}
+.dg-motor-line {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.dg-exc-line.faint {
+  stroke-width: 1;
+  opacity: 0.45;
+}
+.dg-layer-mol {
+  fill: var(--dg-white-matter);
+}
+.dg-layer-pk {
+  fill: var(--beta-soft);
+}
+.dg-layer-gran {
+  fill: var(--dg-gray);
+}
+.dg-granule {
+  fill: var(--dg-cell-edge);
+  opacity: 0.55;
+}
+.dg-rosette {
+  fill: var(--sense-soft);
+  stroke: var(--sense);
+  stroke-width: 2;
+}
+.dg-purkinje {
+  fill: none;
+  stroke: var(--beta);
+  stroke-linecap: round;
+}
+.dg-sulcus {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+}
+.dg-fissure {
+  fill: none;
+  stroke: var(--surface-2);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.dg-insula {
+  fill: none;
+  stroke: var(--dg-gray);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+.dg-ventricle {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+.dg-nucleus-bg {
+  fill: var(--dg-gray);
+  stroke: var(--dg-cell-edge);
+  stroke-width: 1;
+}
+.dg-gpe {
+  fill: var(--primary-soft);
+  stroke: var(--primary);
+  stroke-width: 1.2;
+}
+.dg-gpi {
+  fill: var(--beta-soft);
+  stroke: var(--beta);
+  stroke-width: 1.2;
+}
+.dg-stn {
+  fill: var(--stim);
+  stroke: var(--stim);
+}
+.dg-sn {
+  fill: var(--ink-2);
+  opacity: 0.7;
+}
+
 @media (max-width: 980px) {
   .flesson {
     grid-template-columns: 1fr;
@@ -264,4 +529,16 @@
   .fside {
     position: static;
   }
+}
+
+/* Final assessment */
+.exam {
+  max-width: 860px;
+}
+.exam .practical {
+  margin-top: 0;
+}
+.exam .answers button:disabled {
+  cursor: default;
+  opacity: 1;
 }

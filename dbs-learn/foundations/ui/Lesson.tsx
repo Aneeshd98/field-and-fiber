@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { ArrowRight, BookOpen, CheckCircle2, CircleAlert, ClipboardCheck, Layers, ListChecks, RotateCcw } from 'lucide-react'
-import { BOOK, lessons, type Lesson, type Question, type Term } from '../course/content'
+import { ArrowRight, BookOpen, Check, CheckCircle2, CircleAlert, ClipboardCheck, Layers, LayoutGrid, ListChecks, ListTree, RotateCcw } from 'lucide-react'
+import { BOOK, lessons, modules, moduleOf, type Lesson, type Question, type Term } from '../course/content'
 import { Diagram } from './Diagrams'
 
 const letter = (i: number) => String.fromCharCode(65 + i)
@@ -151,7 +151,8 @@ function Quiz({ quiz, done, onPass }: { quiz: Question[]; done: boolean; onPass:
   )
 }
 
-export function LessonView({ lesson, done, onComplete }: { lesson: Lesson; done: boolean; onComplete: () => void }) {
+export function LessonView({ lesson, doneIds, onComplete }: { lesson: Lesson; doneIds: string[]; onComplete: () => void }) {
+  const done = doneIds.includes(lesson.id)
   const next = lessons[lessons.indexOf(lesson) + 1]
   return (
     <div className="flesson">
@@ -176,13 +177,16 @@ export function LessonView({ lesson, done, onComplete }: { lesson: Lesson; done:
           </div>
         </section>
         <Quiz key={lesson.id} quiz={lesson.quiz} done={done} onPass={onComplete} />
-        {next && (
-          <div className="row">
-            <a className="btn primary" href={'#/lesson/' + next.id}>
-              Next lesson: {next.title} <ArrowRight size={15} />
-            </a>
-          </div>
-        )}
+        <div className="row">
+          {done && (
+            <span className="done-chip">
+              <CheckCircle2 size={17} /> Lesson complete
+            </span>
+          )}
+          <a className={'btn' + (done ? ' primary' : '')} href={next ? '#/lesson/' + next.id : '#/assess'}>
+            {next ? `Next lesson: ${next.title}` : 'Take the final assessment'} <ArrowRight size={15} />
+          </a>
+        </div>
       </div>
       <aside className="fside">
         <section className="card">
@@ -205,10 +209,46 @@ export function LessonView({ lesson, done, onComplete }: { lesson: Lesson; done:
           </div>
         </section>
         <Flashcards key={lesson.id} terms={lesson.terms} label="Key terms" />
+        <ModuleOutline lesson={lesson} done={doneIds} />
         <p className="note source">
           Read further: chapter {lesson.chapter} of <i>{BOOK}</i>.
         </p>
       </aside>
     </div>
+  )
+}
+
+export function ModuleOutline({ lesson, done }: { lesson: Lesson; done: string[] }) {
+  const module = moduleOf(lesson.id)
+  const index = modules.indexOf(module)
+  return (
+    <aside className="card outline" aria-label="Module outline">
+      <header className="card-head">
+        <div className="card-title">
+          <span className="icon-tile">
+            <ListTree size={16} />
+          </span>
+          <h2>Module outline</h2>
+        </div>
+        <span className="tag">
+          {String(index + 1).padStart(2, '0')} / {String(modules.length).padStart(2, '0')}
+        </span>
+      </header>
+      <h3 className="module-name">{module.title}</h3>
+      <p className="module-sum">{module.summary}</p>
+      <ol>
+        {module.lessons.map((s, i) => (
+          <li key={s.id}>
+            <a href={'#/lesson/' + s.id} aria-current={s === lesson ? 'step' : undefined}>
+              <span className={'node' + (done.includes(s.id) ? ' done' : '')}>{done.includes(s.id) ? <Check size={13} /> : i + 1}</span>
+              {s.title}
+            </a>
+          </li>
+        ))}
+      </ol>
+      <a className="outline-link" href="#/">
+        <LayoutGrid size={15} /> View full course
+      </a>
+    </aside>
   )
 }

@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, ChevronRight, CircleCheck, GraduationCap, Layers, LayoutGrid } from 'lucide-react'
+import { ArrowRight, ChevronRight, CircleCheck, ClipboardCheck, GraduationCap, Layers, Layers3, PanelsTopLeft } from 'lucide-react'
 import { BOOK, lessons, modules, moduleOf } from '../course/content'
-import { useDone } from '../course/progress'
+import { CODE_FORMAT, COURSE, useDone } from '../course/progress'
+import { applyCourse, exportCourse, validateCourse } from '../../src/app/courseFile'
+import { ProgressCode } from '../../src/ui/ProgressCode'
+import { AssessmentLink, ProgressTransfer, Ring } from '../../src/ui/CourseRecord'
 import { Flashcards, LessonView } from './Lesson'
+import { Exam, examStatus, loadExam } from './Exam'
 
 function Mark() {
   return (
@@ -18,7 +22,7 @@ function Mark() {
 const pad = (n: number) => String(n).padStart(2, '0')
 const route = () => window.location.hash.replace(/^#\/?/, '').split('/')
 
-function CourseMap({ done, resume }: { done: string[]; resume: string }) {
+function CourseMap({ done, resume, onRestore }: { done: string[]; resume: string; onRestore: (ids: string[]) => void }) {
   return (
     <>
       <div className="hero">
@@ -66,15 +70,9 @@ function CourseMap({ done, resume }: { done: string[]; resume: string }) {
           })}
         </div>
         <aside className="card record">
-          <h2>Your progress</h2>
+          <h2>Your learning record</h2>
+          <Ring value={done.length} total={lessons.length} />
           <div className="metrics">
-            <div className="metric">
-              <small>Lessons</small>
-              <b>
-                {done.length}
-                <em>/ {lessons.length}</em>
-              </b>
-            </div>
             <div className="metric">
               <small>Modules</small>
               <b>
@@ -82,14 +80,31 @@ function CourseMap({ done, resume }: { done: string[]; resume: string }) {
                 <em>/ {modules.length}</em>
               </b>
             </div>
+            <div className="metric">
+              <small>Cards unlocked</small>
+              <b>
+                {lessons.filter((l) => done.includes(l.id)).flatMap((l) => l.terms).length}
+                <em>/ {lessons.flatMap((l) => l.terms).length}</em>
+              </b>
+            </div>
           </div>
+          <AssessmentLink title="Final assessment" status={examStatus(loadExam())} />
           <a className="btn primary" href={'#/lesson/' + resume} style={{ width: '100%', justifyContent: 'center' }}>
             {done.length === 0 ? 'Start learning' : done.length === lessons.length ? 'Revisit lessons' : 'Resume learning'} <ArrowRight size={15} />
           </a>
           <a className="btn" href="#/review" style={{ width: '100%', justifyContent: 'center' }}>
             <Layers size={15} /> Review flashcards
           </a>
-          <p className="note">A lesson counts as done once every checkpoint question is right. Progress stays in this browser.</p>
+          <p className="note">A lesson counts as done once every checkpoint question is right.</p>
+          <ProgressCode format={CODE_FORMAT} finished={done.map((id) => 'l:' + id)} onRestore={onRestore} />
+          <ProgressTransfer
+            fileName="neuro-foundations-progress"
+            exportFile={() => exportCourse(COURSE)}
+            check={(parsed) => {
+              const r = validateCourse(COURSE, parsed)
+              return 'error' in r ? r : { lessons: r.progress.done.length, apply: () => applyCourse(COURSE, r.progress) }
+            }}
+          />
         </aside>
       </div>
     </>
@@ -138,16 +153,24 @@ export default function App() {
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
+  const [notice, setNotice] = useState('')
+  useEffect(() => {
+    if (!notice) return
+    const t = setTimeout(() => setNotice(''), 2600)
+    return () => clearTimeout(t)
+  }, [notice])
   const lesson = path[0] === 'lesson' ? lessons.find((l) => l.id === path[1]) : undefined
-  const page = lesson ? 'lesson' : path[0] === 'review' ? 'review' : 'map'
+  const page = lesson ? 'lesson' : path[0] === 'review' ? 'review' : path[0] === 'assess' ? 'assess' : 'map'
   const resume = (lessons.find((l) => !done.includes(l.id)) ?? lessons[0]).id
   const nav = [
-    { id: 'map', label: 'Course', href: '#/', icon: LayoutGrid },
+    { id: 'lesson', label: 'Learning studio', href: '#/lesson/' + (lesson?.id ?? resume), icon: PanelsTopLeft },
+    { id: 'map', label: 'Course map', href: '#/', icon: Layers3 },
     { id: 'review', label: 'Flashcards', href: '#/review', icon: Layers },
+    { id: 'assess', label: 'Assessment', href: '#/assess', icon: ClipboardCheck },
   ]
   useEffect(() => {
-    document.title = lesson ? `${lesson.title} · Foundations` : 'Foundations · Field & Fiber'
-  }, [lesson])
+    document.title = lesson ? `${lesson.title} · Foundations` : page === 'review' ? 'Flashcards · Foundations' : page === 'assess' ? 'Final assessment · Foundations' : 'Foundations · Field & Fiber'
+  }, [lesson, page])
   return (
     <>
       <header className="topbar">
@@ -179,7 +202,18 @@ export default function App() {
       </header>
       <main>
         {page === 'map' ? (
-          <CourseMap done={done} resume={resume} />
+          <CourseMap done={done} resume={resume} onRestore={(ids) => addDone(...ids.filter((id) => id.startsWith('l:')).map((id) => id.slice(2)))} />
+        ) : page === 'assess' ? (
+          <>
+            <div className="hero">
+              <div>
+                <div className="eyebrow">Check your knowledge</div>
+                <h1>Final assessment</h1>
+                <p>Fifteen questions drawn from every module’s checkpoints, answered without the lessons open. Submit once to see your score and the reason for each answer; start again for a new set.</p>
+              </div>
+            </div>
+            <Exam />
+          </>
         ) : page === 'review' ? (
           <Review done={done} />
         ) : (
@@ -215,7 +249,7 @@ export default function App() {
                     </div>
                   </div>
                 </div>
-                <LessonView key={l.id} lesson={l} done={done.includes(l.id)} onComplete={() => addDone(l.id)} />
+                <LessonView key={l.id} lesson={l} doneIds={done} onComplete={() => (addDone(l.id), setNotice('Lesson complete'))} />
               </>
             )
           })()
@@ -229,6 +263,12 @@ export default function App() {
           <a href="../">All labs · Field &amp; Fiber</a>
         </span>
       </footer>
+      {notice && (
+        <div className="toast" role="status">
+          <CircleCheck size={16} />
+          {notice}
+        </div>
+      )}
     </>
   )
 }

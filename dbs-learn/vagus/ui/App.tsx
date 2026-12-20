@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, ChevronRight, CircleCheck, FlaskConical, GraduationCap, LayoutGrid } from 'lucide-react'
+import { ArrowRight, ChevronRight, CircleCheck, ClipboardCheck, FlaskConical, GraduationCap, Layers3, PanelsTopLeft } from 'lucide-react'
 import { lessons, modules, moduleOf } from '../course/content'
-import { CODE_FORMAT, useIdList } from '../app/progress'
+import { CODE_FORMAT, COURSE, useIdList } from '../app/progress'
+import { applyCourse, exportCourse, validateCourse } from '../../src/app/courseFile'
 import { ProgressCode } from '../../src/ui/ProgressCode'
+import { AssessmentLink, ProgressTransfer, Ring } from '../../src/ui/CourseRecord'
 import { FreeLab } from './FreeLab'
 import { LessonView } from './Lesson'
+import { Assessment, assessmentStatus, loadAssessment } from './Assessment'
 
 function Mark() {
   return (
@@ -66,15 +69,9 @@ function CourseMap({ done, passed, resume, onRestore }: { done: string[]; passed
           })}
         </div>
         <aside className="card record">
-          <h2>Your progress</h2>
+          <h2>Your learning record</h2>
+          <Ring value={done.length} total={lessons.length} />
           <div className="metrics">
-            <div className="metric">
-              <small>Lessons</small>
-              <b>
-                {done.length}
-                <em>/ {lessons.length}</em>
-              </b>
-            </div>
             <div className="metric">
               <small>Practicals</small>
               <b>
@@ -82,7 +79,15 @@ function CourseMap({ done, passed, resume, onRestore }: { done: string[]; passed
                 <em>/ {modules.length}</em>
               </b>
             </div>
+            <div className="metric">
+              <small>Modules</small>
+              <b>
+                {modules.filter((m) => m.lessons.every((l) => done.includes(l.id))).length}
+                <em>/ {modules.length}</em>
+              </b>
+            </div>
           </div>
+          <AssessmentLink title="Subject assessment" status={assessmentStatus(loadAssessment())} />
           <a className="btn primary" href={'#/lesson/' + resume} style={{ width: '100%', justifyContent: 'center' }}>
             {done.length === 0 ? 'Start learning' : done.length === lessons.length ? 'Revisit lessons' : 'Resume learning'} <ArrowRight size={15} />
           </a>
@@ -90,6 +95,14 @@ function CourseMap({ done, passed, resume, onRestore }: { done: string[]; passed
             <FlaskConical size={15} /> Open the free lab
           </a>
           <ProgressCode format={CODE_FORMAT} finished={[...done.map((id) => 'l:' + id), ...passed.map((id) => 'p:' + id)]} onRestore={onRestore} />
+          <ProgressTransfer
+            fileName="vagus-lab-progress"
+            exportFile={() => exportCourse(COURSE)}
+            check={(parsed) => {
+              const r = validateCourse(COURSE, parsed)
+              return 'error' in r ? r : { lessons: r.progress.done.length, apply: () => applyCourse(COURSE, r.progress) }
+            }}
+          />
         </aside>
       </div>
     </>
@@ -108,13 +121,24 @@ export default function App() {
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
+  const [notice, setNotice] = useState('')
+  useEffect(() => {
+    if (!notice) return
+    const t = setTimeout(() => setNotice(''), 2600)
+    return () => clearTimeout(t)
+  }, [notice])
   const lesson = path[0] === 'lesson' ? lessons.find((l) => l.id === path[1]) : undefined
-  const page = lesson ? 'lesson' : path[0] === 'lab' ? 'lab' : 'map'
+  const page = lesson ? 'lesson' : path[0] === 'lab' ? 'lab' : path[0] === 'assess' ? 'assess' : 'map'
   const resume = (lessons.find((l) => !done.includes(l.id)) ?? lessons[0]).id
   const nav = [
-    { id: 'map', label: 'Course', href: '#/', icon: LayoutGrid },
+    { id: 'lesson', label: 'Learning studio', href: '#/lesson/' + (lesson?.id ?? resume), icon: PanelsTopLeft },
+    { id: 'map', label: 'Course map', href: '#/', icon: Layers3 },
     { id: 'lab', label: 'Free lab', href: '#/lab', icon: FlaskConical },
+    { id: 'assess', label: 'Assessment', href: '#/assess', icon: ClipboardCheck },
   ]
+  useEffect(() => {
+    document.title = (page === 'map' ? 'Course map' : page === 'lab' ? 'Free lab' : page === 'assess' ? 'Subject assessment' : lesson!.title) + ' · Vagus Lab'
+  }, [page, lesson])
   return (
     <>
       <header className="topbar">
@@ -157,6 +181,17 @@ export default function App() {
               })
             }
           />
+        ) : page === 'assess' ? (
+          <>
+            <div className="hero">
+              <div>
+                <div className="eyebrow">Check your skills</div>
+                <h1>Subject assessment</h1>
+                <p>Three simulated subjects you have not met. Find each one’s laryngeal, cardiac and respiratory thresholds from the organs and the recording alone. Answers are graded against the simulation’s hidden truth.</p>
+              </div>
+            </div>
+            <Assessment />
+          </>
         ) : page === 'lab' ? (
           <>
             <div className="hero">
@@ -201,7 +236,7 @@ export default function App() {
                     </div>
                   </div>
                 </div>
-                <LessonView key={l.id} lesson={l} doneIds={done} passed={passed.includes(module.id)} onComplete={() => addDone(l.id)} onPass={() => addPassed(module.id)} />
+                <LessonView key={l.id} lesson={l} doneIds={done} passed={passed.includes(module.id)} onComplete={() => (addDone(l.id), setNotice('Lesson complete'))} onPass={() => addPassed(module.id)} />
               </>
             )
           })()
@@ -213,6 +248,12 @@ export default function App() {
           <a href="../">All labs · Field &amp; Fiber</a>
         </span>
       </footer>
+      {notice && (
+        <div className="toast" role="status">
+          <CircleCheck size={16} />
+          {notice}
+        </div>
+      )}
     </>
   )
 }

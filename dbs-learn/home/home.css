@@ -315,7 +315,8 @@ h3 {
 /* Lab cards */
 .lab-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   gap: 24px;
 }
 .lab {
@@ -351,8 +352,41 @@ h3 {
 .sulcus {
   fill: none;
   stroke: #3a4c8a;
-  stroke-width: 1.4;
+  stroke-width: 1.2;
   stroke-linecap: round;
+}
+.sulcus.deep {
+  stroke: #4d62a8;
+  stroke-width: 1.8;
+}
+.folia {
+  fill: none;
+  stroke: #3a4c8a;
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+.deep-nucleus {
+  fill: #2a3c7a;
+  opacity: 0.7;
+}
+.stn {
+  fill: #ffb020;
+  opacity: 0.85;
+}
+.lead-line {
+  stroke: #dbe4ff;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.contact-line {
+  stroke: #9fb2ff;
+  stroke-width: 6.5;
+}
+.contact-line.on {
+  stroke: #ffb020;
+}
+.fat circle {
+  fill: #1a2858;
 }
 .lead {
   fill: #dbe4ff;
@@ -481,27 +515,45 @@ h3 {
 }
 
 /* Neuro Foundations */
-.foundations {
-  padding-top: 8px;
-  padding-bottom: 40px;
-  scroll-margin-top: 72px;
+#foundations {
+  scroll-margin-top: 84px;
 }
-.found-art .ap {
+.found-art .dendrite path,
+.found-art .axon {
   fill: none;
-  stroke: #ffb020;
-  stroke-width: 3;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-.found-art .mods circle {
-  fill: #1b2a5c;
-  stroke: #9fb2ff;
-  stroke-width: 2;
-}
-.found-art .path {
   stroke: #9fb2ff;
   stroke-width: 2;
   stroke-linecap: round;
+}
+.found-art .spines circle {
+  fill: #9fb2ff;
+}
+.found-art .soma {
+  fill: #1f2f66;
+  stroke: #9fb2ff;
+  stroke-width: 2;
+}
+.found-art .nucleus {
+  fill: #3a4c8a;
+}
+.found-art .myelin rect {
+  fill: #d6f5f3;
+  opacity: 0.85;
+}
+.found-art .spike {
+  fill: #ffb020;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 6px #ffb020);
+}
+.found-art .bouton circle {
+  fill: #ffb020;
+}
+/* The tile's progress and button sit at its foot, so all three tiles line up. */
+.lab-body .progress {
+  margin-top: auto;
+}
+.lab-body .progress:not([hidden]) + .btn {
+  margin-top: 0;
 }
 
 /* How it works */
@@ -564,6 +616,7 @@ h3 {
   .lab-grid,
   .how-grid {
     grid-template-columns: 1fr;
+    grid-auto-rows: auto;
   }
 }
 @media (max-width: 520px) {

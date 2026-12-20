@@ -1,6 +1,9 @@
 /** Course progress, kept in this browser's local storage. */
 import { useState } from 'react'
 import type { CodeFormat } from '../../src/app/progressCode'
+import type { CourseSpec } from '../../src/app/courseFile'
+import { lessons, modules } from '../course/content'
+import { cleanAssessment } from '../course/assessment'
 
 const PREFIX = 'vagus-lab.'
 
@@ -45,4 +48,14 @@ export const CODE_FORMAT: CodeFormat = {
       'p:fibers', 'p:recruitment', 'p:reading', 'p:prepulse', 'p:block',
     ],
   },
+}
+
+/** Export and import of the whole course as a file (see src/app/courseFile.ts). */
+export const COURSE: CourseSpec = {
+  app: 'vagus-lab',
+  name: 'Vagus Lab',
+  prefix: PREFIX,
+  lessonIds: lessons.map((l) => l.id),
+  moduleIds: modules.map((m) => m.id),
+  assessment: cleanAssessment,
 }

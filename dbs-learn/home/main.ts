@@ -28,6 +28,19 @@ if (p.count > 0) {
   note.textContent = p.next ? `Next up: ${p.next.title} · ${p.count} of ${p.total} lessons done` : `All ${p.total} lessons done.`
 }
 
+// Vagus Lab: the same, from the progress it keeps under its own prefix.
+const vgs = __VAGUS__
+$('vgs-size').textContent = `${vgs.modules} modules, ${vgs.lessons.length} lessons`
+const v = summarize(readDone('vagus-lab.done'), vgs)
+if (v.count > 0) {
+  $('vgs-progress').hidden = false
+  $<HTMLSpanElement>('vgs-bar').style.width = `${(100 * v.count) / v.total}%`
+  $('vgs-count').textContent = `${v.count} of ${v.total} lessons`
+  const cta = $<HTMLAnchorElement>('vagus-cta')
+  cta.href = v.next ? `vagus/#/lesson/${v.next.id}` : 'vagus/'
+  cta.textContent = v.next ? 'Continue the lab' : 'Review the lab'
+}
+
 // Neuro Foundations: size from the course, and where a returning learner left off.
 const fnd = __FOUNDATIONS__
 $('fnd-size').textContent = `${fnd.modules} modules, ${fnd.lessons.length} lessons`
